@@ -31,7 +31,7 @@ class DashboardController extends Controller
 
 
         if ($role == 2) {
-            $query    = Tamu::where('jam_keluar', null)->where('nomor_visitor','!=', null)->orderBy('id_tamu', 'DESC');
+            $query    = Tamu::where('jam_keluar', null)->where('nomor_visitor', '!=', null)->orderBy('id_tamu', 'DESC');
             $name     = 'Admin';
             $position = 'Receptionist';
 
@@ -39,18 +39,25 @@ class DashboardController extends Controller
                 $tamu = $query->where('lokasi_datang', 'lobi')->get();
             } elseif (Auth::user()->id == 4) {
                 $tamu = $query->where('lokasi_datang', 'lobi-a')->get();
-            }  elseif (Auth::user()->id == 5) {
+            } elseif (Auth::user()->id == 5) {
                 $tamu = $query->where('lokasi_datang', 'lobi-c')->get();
             }
-
         } else {
-            $tamu     = Tamu::select(DB::raw("DATE_FORMAT(jam_masuk, '%m') as bulan"), DB::raw("DATE_FORMAT(jam_masuk, '%Y') as tahun"), 'id_tamu')->get();
+            $tamu = Tamu::select(
+                DB::raw("DATE_FORMAT(jam_masuk, '%m') as bulan"),
+                DB::raw("DATE_FORMAT(jam_masuk, '%Y') as tahun"),
+                DB::raw("COUNT(id_tamu) as total")
+            )
+                ->whereNotNull('jam_masuk')
+                ->groupByRaw("YEAR(jam_masuk), MONTH(jam_masuk)")
+                ->orderByRaw("YEAR(jam_masuk) ASC, MONTH(jam_masuk) ASC")
+                ->get();
+
             $name     = Auth::user()->role->role;
             $position = '';
         }
 
         return view('dashboard.' . $user, compact('name', 'position', 'tamu', 'bulan', 'tahun', 'tahunBulan', 'totalInstansi', 'totalLobi'));
-
     }
 
     public function time()
