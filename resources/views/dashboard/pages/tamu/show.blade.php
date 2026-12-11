@@ -304,7 +304,7 @@
                         </small>
 
                         <div>
-                            {{ $tamu->links() }}
+                            {{ $tamu->links('pagination::bootstrap-4') }}
                         </div>
                     </div>
 
