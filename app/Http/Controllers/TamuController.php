@@ -90,28 +90,92 @@ class TamuController extends Controller
         return redirect()->route('tamu.confirm', ['gedung' => $id, 'lobi' => $lobi, 'id' => $id_tamu])->with('success', 'Berhasil Mengisi Form');
     }
 
-    public function show()
-    {
-        $tanggal  = '';
-        $bulan    = Carbon::now()->format('m');
-        $tahun    = Carbon::now()->format('Y');
-        $dataArea = [];
-        $gedung   = '';
-        $area     = '';
-        $query    = Tamu::orderBy('id_tamu', 'DESC')->where(DB::raw("DATE_FORMAT(jam_masuk, '%m')"), $bulan)->where(DB::raw("DATE_FORMAT(jam_masuk, '%Y')"), $tahun);
 
-        if (Auth::user()->id == 3) {
-            $tamu = $query->where('lokasi_datang', 'lobi')->get();
-        } elseif (Auth::user()->id == 4) {
-            $tamu = $query->where('lokasi_datang', 'lobi-a')->get();
-        }  elseif (Auth::user()->id == 5) {
-            $tamu = $query->where('lokasi_datang', 'lobi-c')->get();
-        } else {
-            $tamu = $query->get();
+    public function show(Request $request)
+    {
+        $tanggal = $request->input('tanggal', '');
+        $bulan   = $request->input('bulan', Carbon::now()->format('m'));
+        $tahun   = $request->input('tahun', Carbon::now()->format('Y'));
+
+        $gedung = $request->input('gedung', '');
+        $area   = $request->input('area', '');
+
+        $dataArea = [];
+
+        // Query utama dengan eager loading relasi
+        $query = Tamu::with([
+            'instansi',
+            'area.gedung'
+        ])
+            ->orderByDesc('id_tamu');
+
+        // Pembatasan lokasi berdasarkan akun receptionist
+        $lokasiUser = [
+            3 => 'lobi',
+            4 => 'lobi-a',
+            5 => 'lobi-c',
+        ];
+
+        if (isset($lokasiUser[Auth::id()])) {
+            $query->where('lokasi_datang', $lokasiUser[Auth::id()]);
         }
 
-        return view('dashboard.pages.tamu.show', compact('tanggal', 'bulan', 'tahun', 'tamu', 'gedung', 'area', 'dataArea'));
+        // Filter tahun dan bulan menggunakan rentang tanggal
+        if ($tahun && $bulan) {
+
+            $awal = Carbon::createFromDate(
+                (int) $tahun,
+                (int) $bulan,
+                1
+            )->startOfMonth();
+
+            $akhir = $awal->copy()->endOfMonth();
+
+            $query->whereBetween('jam_masuk', [
+                $awal,
+                $akhir
+            ]);
+        } elseif ($tahun) {
+
+            $awal = Carbon::createFromDate(
+                (int) $tahun,
+                1,
+                1
+            )->startOfYear();
+
+            $akhir = $awal->copy()->endOfYear();
+
+            $query->whereBetween('jam_masuk', [
+                $awal,
+                $akhir
+            ]);
+        } elseif ($bulan) {
+
+            $query->whereMonth('jam_masuk', $bulan);
+        }
+
+        // Filter tanggal
+        if ($tanggal) {
+            $query->whereDay('jam_masuk', (int) $tanggal);
+        }
+
+        // Pagination: hanya mengambil 25 data
+        $tamu = $query->paginate(25)->withQueryString();
+
+        return view(
+            'dashboard.pages.tamu.show',
+            compact(
+                'tanggal',
+                'bulan',
+                'tahun',
+                'tamu',
+                'gedung',
+                'area',
+                'dataArea'
+            )
+        );
     }
+
 
     public function filter(Request $request)
     {
@@ -206,7 +270,7 @@ class TamuController extends Controller
             $lobi   = 'lobi-a';
             $gedung = $dataGedung->where('id_gedung', 1)->get();
             $area   = $dataArea->where('gedung_id', 1)->get();
-        }  elseif (Auth::user()->id == 5) {
+        } elseif (Auth::user()->id == 5) {
             $lobi   = 'lobi-c';
             $gedung = $dataGedung->where('id_gedung', 1)->get();
             $area   = $dataArea->where('id_gedung', 1)->get();
@@ -290,14 +354,14 @@ class TamuController extends Controller
     {
         $today = Carbon::now()->format('Y-m-d');
         $tamu  = Tamu::where('nomor_visitor', $request->no_visitor)
-                ->where('lokasi_datang', $request->lobi)
-                // ->where(DB::raw("DATE_FORMAT(jam_masuk, '%Y-%m-%d')"), $today)
-                ->where('jam_keluar', null)
-                ->select('id_tamu')
-                ->get();
+            ->where('lokasi_datang', $request->lobi)
+            // ->where(DB::raw("DATE_FORMAT(jam_masuk, '%Y-%m-%d')"), $today)
+            ->where('jam_keluar', null)
+            ->select('id_tamu')
+            ->get();
 
         if (!$tamu) {
-            return back()->with('failed', 'Tamu dengan no. visitor '. $request->no_visitor .' tidak ditemukan');
+            return back()->with('failed', 'Tamu dengan no. visitor ' . $request->no_visitor . ' tidak ditemukan');
         }
 
         return view('survey', compact('tamu'));
@@ -321,9 +385,9 @@ class TamuController extends Controller
     public function surveyGrafik(Request $request)
     {
         $result = Tamu::select('survei', DB::raw("count(id_tamu) as total_tamu "))
-                ->groupBy('survei')
-                ->where('survei', '!=', null)
-                ->get();
+            ->groupBy('survei')
+            ->where('survei', '!=', null)
+            ->get();
 
         return response()->json($result);
     }

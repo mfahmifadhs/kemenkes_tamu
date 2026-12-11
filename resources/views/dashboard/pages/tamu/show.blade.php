@@ -11,6 +11,51 @@
 </script>
 @endif
 
+@section('css')
+<style>
+    .table-modern {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+    }
+
+    .table-modern thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        border-top: 1px solid #edf0f4;
+        border-bottom: 1px solid #edf0f4;
+        padding: 14px 10px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .table-modern tbody td {
+        padding: 13px 10px;
+        vertical-align: middle;
+        border-top: 1px solid #f0f2f5;
+        color: #475569;
+        line-height: 1.6;
+    }
+
+    .table-modern tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-modern .badge {
+        font-weight: 600;
+        border-radius: 5px;
+    }
+
+    .table-modern .btn {
+        border-radius: 5px;
+    }
+</style>
+@endsection
+
 
 <div class="content-wrapper">
     <div class="content-header">
@@ -46,177 +91,249 @@
     <div class="content">
         <div class="container-fluid">
             <div class="card w-100">
-                <div class="card-header">
-                    <label>Tabel Daftar Tamu</label>
-                    <form id="form" action="{{ route('tamu.filter') }}" method="GET">
-                        @csrf
-                        <div class="row">
-                            <div class="form-group col-md-2">
-                                <label class="col-form-label text-xs">Tanggal</label>
-                                <select name="tanggal" class="form-control form-control-sm" onchange="this.form.submit()">
-                                    <option value="">Seluruh Tanggal</option>
-                                    @foreach(range(1, 31) as $dateNumber)
-                                    @php $rowTgl = Carbon\Carbon::create()->day($dateNumber)->isoFormat('DD'); @endphp
-                                    <option value="{{ $rowTgl }}" <?php echo $tanggal == $rowTgl ? 'selected' : '' ?>>
-                                        {{ $rowTgl }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group col-md-2">
-                                <label class="col-form-label text-xs">Bulan</label>
-                                <select name="bulan" class="form-control form-control-sm" onchange="this.form.submit()">
-                                    <option value="">Seluruh Bulan</option>
-                                    @foreach(range(1, 12) as $monthNumber)
-                                    @php $rowBulan = Carbon\Carbon::create()->month($monthNumber); @endphp
-                                    <option value="{{ $rowBulan->isoFormat('MM') }}" <?php echo $bulan == $rowBulan->isoFormat('M') ? 'selected' : '' ?>>
-                                        {{ $rowBulan->isoFormat('MMMM') }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group col-md-2">
-                                <label class="col-form-label text-xs">Tahun</label>
-                                <select name="tahun" class="form-control form-control-sm" onchange="this.form.submit()">
-                                    <option value="">Seluruh Tahun</option>
-                                    @foreach(range(2024, 2030) as $yearNumber)
-                                    @php $rowTahun = Carbon\Carbon::create()->year($yearNumber); @endphp
-                                    <option value="{{ $rowTahun->isoFormat('Y') }}" <?php echo $tahun == $rowTahun->isoFormat('Y') ? 'selected' : '' ?>>
-                                        {{ $rowTahun->isoFormat('Y') }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group col-md-2">
-                                <label class="col-form-label text-xs">Gedung</label>
-                                <select name="gedung" class="form-control form-control-sm" onchange="this.form.submit()">
-                                    <option value="">Seluruh Gedung</option>
-                                </select>
-                            </div>
-                            <div class="form-group col-md-4">
-                                <label class="col-form-label text-xs">Sub Bagian</label>
-                                <select name="area" class="form-control form-control-sm" onchange="this.form.submit()">
-                                    <option value="">Seluruh Sub Bagian</option>
-                                    @foreach ($dataArea as $row)
-                                    <option value="{{ $row->id_area }}" <?php echo $row->id_area == $area ? 'selected' : '' ?>>
-                                        {{ $gedung == 2 ? $row->nama_lantai.' - '.$row->nama_sub_bagian : $row->nama_lantai.' ('.$row->nama_ruang.') - '. $row->nama_sub_bagian }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="font-weight-bold mb-1">Daftar Kunjungan Tamu</h5>
+                            <small class="text-muted">
+                                Menampilkan {{ $tamu->firstItem() ?? 0 }} -
+                                {{ $tamu->lastItem() ?? 0 }}
+                                dari {{ $tamu->total() }} data
+                            </small>
                         </div>
-                    </form>
-                </div>
-                <div class="card-header">
-                    <div class="">
-                        <table id="table" class="table table-bordered text-center">
-                            <thead class="text-sm">
+
+                        <span class="badge badge-light px-3 py-2">
+                            <i class="fas fa-database mr-1"></i>
+                            {{ number_format($tamu->total()) }} Kunjungan
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-modern mb-0">
+                            <thead>
                                 <tr>
-                                    <th style="width: 0%;">No</th>
-                                    <th style="width: 15%;">Waktu</th>
-                                    <th style="width: 20%;">Tamu</th>
-                                    <th style="width: 15%;">Pegawai/Pejabat Tujuan</th>
-                                    <th style="width: 12%;">Keperluan</th>
-                                    <th style="width: 18%;">Lokasi Tujuan</th>
-                                    <th style="width: 10%;">No. Visitor</th>
-                                    <th style="width: 10%;">Foto</th>
+                                    <th width="45">No.</th>
+                                    <th width="160">Waktu Kunjungan</th>
+                                    <th width="240">Identitas Tamu</th>
+                                    <th width="170">Pegawai Tujuan</th>
+                                    <th>Keperluan</th>
+                                    <th width="210">Lokasi Tujuan</th>
+                                    <th width="100">Visitor</th>
+                                    <th width="90" class="text-center">Foto</th>
+                                    @if(Auth::user()->role_id != 3)
+                                    <th width="80" class="text-center">Aksi</th>
+                                    @endif
                                 </tr>
                             </thead>
-                            <tbody class="text-sm">
-                                @foreach($tamu as $row)
+
+                            <tbody>
+                                @forelse($tamu as $row)
+                                @php
+                                $lokasi = [
+                                'lobi-a' => 'Lobi A, Adhyatma',
+                                'lobi-c' => 'Lobi C, Adhyatma',
+                                'lobi' => 'Lobi Sujudi'
+                                ];
+
+                                $foto = asset('storage/foto_tamu/' . $row->foto_tamu);
+                                @endphp
+
                                 <tr>
+                                    <td class="text-muted">
+                                        {{ $tamu->firstItem() + $loop->index }}
+                                    </td>
+
                                     <td>
-                                        {{ $loop->iteration }}
-                                        @if(Auth::user()->role_id != 3)<br>
-                                        <a href="{{ route('tamu.edit', $row->id_tamu) }}" class="">
-                                            <i class="fas fa-pencil"></i>
-                                        </a>
-
-                                        @php $url = route('tamu.delete', ['id' => $row->id_tamu]); @endphp
-                                        <a href="" onclick="confirmRemove(event, '{{ $url }}')">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                        @endif
-                                    </td>
-                                    <td class="text-left">
-                                        @php $lokasi = $row->lokasi_datang == 'lobi-a' ? 'Lobi A, Adhyatma' : ($row->lokasi_datang == 'lobi-c' ? 'Lobi C, Adhyatma' : 'Lobi Sujudi'); @endphp
-                                        <i class="fas fa-building"></i> &ensp;: {{ $lokasi }} <br>
-                                        <i class="fas fa-person-walking-arrow-right"></i> : {{ $row->jam_masuk }} <br>
-                                        <i class="fas fa-person-walking-arrow-loop-left"></i> : {{ $row->jam_keluar }} <br>
-                                        <i class="fas fa-square-poll-vertical"></i> :
-
-                                        @if ($row->survei && $row->survei == 'puas')
-                                        <span class="badge badge-success">Puas</span>
-                                        @elseif ($row->survei && $row->survei == 'tidak')
-                                        <span class="badge badge-danger">Tidak Puas</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-left">
-                                        @if (Auth::user()->role_id == 2)
-                                        <div class="row">
-                                            <div class="col-md-1"><i class="fas fa-user"></i></div>
-                                            <div class="col-md-11">: {{ $row->nama_tamu }}</div>
-                                            <div class="col-md-1"><i class="fas fa-id-card"></i></div>
-                                            <div class="col-md-11">: {{ substr($row->nik_nip, 0, 5) . '*********' . substr($row->nik_nip, -2) }}</div>
-                                            <div class="col-md-1"><i class="fas fa-phone"></i></div>
-                                            <div class="col-md-11">: {{ substr($row->no_telpon, 0, 5) . '*****' . substr($row->no_telpon, -2) }}</div>
-                                            <div class="col-md-1"><i class="fas fa-address-card"></i></div>
-                                            <div class="col-md-11">: {{ substr($row->alamat_tamu, 0, 3) . '***' }}</div>
-                                            <div class="col-md-1"><i class="fas fa-building-user"></i></div>
-                                            <div class="col-md-11">:
-                                                {{ $row->instansi?->instansi }} <br>
-                                                &ensp;{{ $row->nama_instansi }}
-                                            </div>
+                                        <div class="font-weight-bold text-dark">
+                                            {{ $row->jam_masuk
+                                ? \Carbon\Carbon::parse($row->jam_masuk)->format('d/m/Y')
+                                : '-' }}
                                         </div>
+
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-sign-in-alt mr-1"></i>
+                                            {{ $row->jam_masuk
+                                ? \Carbon\Carbon::parse($row->jam_masuk)->format('H:i')
+                                : '-' }}
+                                        </small>
+
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-sign-out-alt mr-1"></i>
+                                            {{ $row->jam_keluar
+                                ? \Carbon\Carbon::parse($row->jam_keluar)->format('H:i')
+                                : 'Belum keluar' }}
+                                        </small>
+
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="fas fa-building mr-1"></i>
+                                            {{ $lokasi[$row->lokasi_datang] ?? '-' }}
+                                        </small>
+
+                                        @if($row->survei == 'puas')
+                                        <span class="badge badge-success mt-1">Puas</span>
+                                        @elseif($row->survei == 'tidak')
+                                        <span class="badge badge-danger mt-1">Tidak Puas</span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        <div class="font-weight-bold text-dark">
+                                            <i class="fas fa-user text-muted mr-1"></i>
+                                            {{ $row->nama_tamu }}
+                                        </div>
+
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-id-card mr-1"></i>
+                                            @if(Auth::user()->role_id == 2)
+                                            {{ substr($row->nik_nip, 0, 5) . '*********' . substr($row->nik_nip, -2) }}
+                                            @else
+                                            {{ $row->nik_nip }}
+                                            @endif
+                                        </small>
+
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-phone mr-1"></i>
+                                            @if(Auth::user()->role_id == 2)
+                                            {{ substr($row->no_telpon, 0, 5) . '*****' . substr($row->no_telpon, -2) }}
+                                            @else
+                                            {{ $row->no_telpon }}
+                                            @endif
+                                        </small>
+
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-building-user mr-1"></i>
+                                            {{ $row->instansi?->instansi ?? '-' }}
+                                        </small>
+
+                                        <small class="text-muted d-block">
+                                            {{ $row->nama_instansi }}
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <span class="text-dark">
+                                            {{ $row->nama_tujuan }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-dark">
+                                            {{ $row->keperluan }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @if($row->area)
+                                        <div class="font-weight-bold text-dark">
+                                            {{ $row->area->gedung?->nama_gedung ?? '-' }}
+                                        </div>
+                                        <small class="text-muted d-block">
+                                            {{ $row->area->nama_lantai }}
+                                            - {{ $row->area->nama_ruang }}
+                                        </small>
+                                        <small class="text-muted d-block">
+                                            {{ $row->area->nama_sub_bagian }}
+                                        </small>
                                         @else
-                                        <div class="row">
-                                            <div class="col-md-1"><i class="fas fa-user"></i></div>
-                                            <div class="col-md-11">: {{ $row->nama_tamu }}</div>
-                                            <div class="col-md-1"><i class="fas fa-id-card"></i></div>
-                                            <div class="col-md-11">: {{ $row->nik_nip }}</div>
-                                            <div class="col-md-1"><i class="fas fa-phone"></i></div>
-                                            <div class="col-md-11">: {{ $row->no_telpon }}</div>
-                                            <div class="col-md-1"><i class="fas fa-address-card"></i></div>
-                                            <div class="col-md-11">: {{ $row->alamat_tamu }}</div>
-                                            <div class="col-md-1"><i class="fas fa-building-user"></i></div>
-                                            <div class="col-md-11">:
-                                                {{ $row->instansi?->instansi }} <br>
-                                                &ensp;{{ $row->nama_instansi }}
-                                            </div>
-                                        </div>
+                                        <span class="text-muted">-</span>
                                         @endif
                                     </td>
-                                    <td>{{ $row->nama_tujuan }}</td>
-                                    <td class="text-left">{{ $row->keperluan }}</td>
-                                    <td class="text-left">
-                                        {{ $row->area->gedung->nama_gedung }} <br>
-                                        {{ $row->area->nama_lantai }} - {{ $row->area->nama_ruang }} <br>
-                                        {{ $row->area->nama_sub_bagian }}
-                                    </td>
-                                    <td>No. {{ $row->nomor_visitor }}</td>
-                                    <td>
-                                        <a data-toggle="modal" data-target="#foto{{ $row->id_tamu }}">
-                                            <img src="{{ asset('storage/foto_tamu/' . $row->foto_tamu) }}"
-                                                class="img-fluid mt-3" alt="">
-                                        </a>
 
-                                        <div class="modal fade" id="foto{{ $row->id_tamu }}" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                            <div class="modal-dialog" role="document">
-                                                <div class="modal-content">
-                                                <div class="modal-body">
-                                                    <img src="{{ asset('storage/foto_tamu/' . $row->foto_tamu) }}"
-                                                    class="img-fluid mt-3" alt="">
-                                                </div>
-                                                </div>
-                                            </div>
+                                    <td>
+                                        <span class="badge badge-light px-2 py-2">
+                                            {{ $row->nomor_visitor ?? '-' }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if($row->foto_tamu)
+                                        <button type="button"
+                                            class="btn btn-light btn-sm"
+                                            data-toggle="modal"
+                                            data-target="#fotoModal"
+                                            data-foto="{{ $foto }}">
+                                            <i class="fas fa-image text-primary"></i>
+                                            Lihat
+                                        </button>
+                                        @else
+                                        <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+
+                                    @if(Auth::user()->role_id != 3)
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a href="{{ route('tamu.edit', $row->id_tamu) }}"
+                                                class="btn btn-sm btn-light"
+                                                title="Edit">
+                                                <i class="fas fa-pen text-primary"></i>
+                                            </a>
+
+                                            <button type="button"
+                                                class="btn btn-sm btn-light"
+                                                onclick="confirmRemove(event, '{{ route('tamu.delete', ['id' => $row->id_tamu]) }}')"
+                                                title="Hapus">
+                                                <i class="fas fa-trash text-danger"></i>
+                                            </button>
                                         </div>
+                                    </td>
+                                    @endif
+                                </tr>
+
+                                @empty
+                                <tr>
+                                    <td colspan="{{ Auth::user()->role_id != 3 ? 9 : 8 }}"
+                                        class="text-center py-5">
+                                        <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                                        <h6 class="font-weight-bold">Data tidak ditemukan</h6>
+                                        <small class="text-muted">
+                                            Belum ada data kunjungan sesuai filter yang dipilih.
+                                        </small>
                                     </td>
                                 </tr>
-                                @endforeach
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
+                        <small class="text-muted mb-2">
+                            Halaman {{ $tamu->currentPage() }} dari {{ $tamu->lastPage() }}
+                        </small>
+
+                        <div>
+                            {{ $tamu->links() }}
+                        </div>
+                    </div>
+
                 </div>
+
+                <!-- Modal Foto Bersama -->
+                <div class="modal fade" id="fotoModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content border-0">
+                            <div class="modal-header">
+                                <h6 class="modal-title font-weight-bold">
+                                    Foto Tamu
+                                </h6>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+
+                            <div class="modal-body text-center">
+                                <img id="fotoPreview"
+                                    src=""
+                                    class="img-fluid rounded"
+                                    style="max-height: 75vh;"
+                                    alt="Foto tamu">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div><br>
