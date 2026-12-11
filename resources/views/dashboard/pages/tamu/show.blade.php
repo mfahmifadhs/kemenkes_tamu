@@ -111,38 +111,64 @@
                     </div>
 
 
-                    <div class="row align-items-end mb-3">
-
-                        <div class="col-md-5 mb-2">
-                            <label class="text-sm font-weight-bold">Cari Data Tamu</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-white">
-                                        <i class="fas fa-search text-muted"></i>
-                                    </span>
-                                </div>
-                                <input type="text"
-                                    name="q"
-                                    form="form"
-                                    class="form-control"
-                                    placeholder="Nama, NIK, instansi, keperluan..."
-                                    value="{{ request('q') }}">
+                    <form id="form" action="{{ route('tamu.filter') }}" method="GET">
+                        @csrf
+                        <div class="row">
+                            <div class="form-group col-md-2">
+                                <label class="col-form-label text-xs">Tanggal</label>
+                                <select name="tanggal" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">Seluruh Tanggal</option>
+                                    @foreach(range(1, 31) as $dateNumber)
+                                    @php $rowTgl = Carbon\Carbon::create()->day($dateNumber)->isoFormat('DD'); @endphp
+                                    <option value="{{ $rowTgl }}" <?php echo $tanggal == $rowTgl ? 'selected' : '' ?>>
+                                        {{ $rowTgl }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="col-form-label text-xs">Bulan</label>
+                                <select name="bulan" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">Seluruh Bulan</option>
+                                    @foreach(range(1, 12) as $monthNumber)
+                                    @php $rowBulan = Carbon\Carbon::create()->month($monthNumber); @endphp
+                                    <option value="{{ $rowBulan->isoFormat('MM') }}" <?php echo $bulan == $rowBulan->isoFormat('M') ? 'selected' : '' ?>>
+                                        {{ $rowBulan->isoFormat('MMMM') }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="col-form-label text-xs">Tahun</label>
+                                <select name="tahun" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">Seluruh Tahun</option>
+                                    @foreach(range(2024, 2030) as $yearNumber)
+                                    @php $rowTahun = Carbon\Carbon::create()->year($yearNumber); @endphp
+                                    <option value="{{ $rowTahun->isoFormat('Y') }}" <?php echo $tahun == $rowTahun->isoFormat('Y') ? 'selected' : '' ?>>
+                                        {{ $rowTahun->isoFormat('Y') }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="col-form-label text-xs">Gedung</label>
+                                <select name="gedung" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">Seluruh Gedung</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label class="col-form-label text-xs">Sub Bagian</label>
+                                <select name="area" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">Seluruh Sub Bagian</option>
+                                    @foreach ($dataArea as $row)
+                                    <option value="{{ $row->id_area }}" <?php echo $row->id_area == $area ? 'selected' : '' ?>>
+                                        {{ $gedung == 2 ? $row->nama_lantai.' - '.$row->nama_sub_bagian : $row->nama_lantai.' ('.$row->nama_ruang.') - '. $row->nama_sub_bagian }}
+                                    </option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
-
-                        <div class="col-md-7 mb-2 text-md-right">
-                            <button type="submit" form="form"
-                                class="btn btn-primary">
-                                <i class="fas fa-filter mr-1"></i> Terapkan Filter
-                            </button>
-
-                            <a href="{{ route('tamu.filter') }}"
-                                class="btn btn-light border">
-                                <i class="fas fa-sync-alt mr-1"></i> Reset
-                            </a>
-                        </div>
-
-                    </div>
+                    </form>
 
 
                     <div class="table-responsive">
@@ -332,6 +358,18 @@
                             </tbody>
                         </table>
                     </div>
+
+                    if ($search !== '') {
+                    $query->where(function ($q) use ($search) {
+                    $q->where('nama_tamu', 'like', "%{$search}%")
+                    ->orWhere('nik_nip', 'like', "%{$search}%")
+                    ->orWhere('no_telpon', 'like', "%{$search}%")
+                    ->orWhere('nama_tujuan', 'like', "%{$search}%")
+                    ->orWhere('keperluan', 'like', "%{$search}%")
+                    ->orWhere('nama_instansi', 'like', "%{$search}%")
+                    ->orWhere('nomor_visitor', 'like', "%{$search}%");
+                    });
+                    }
 
                     <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
                         <small class="text-muted mb-2">
