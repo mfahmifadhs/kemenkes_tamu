@@ -49,8 +49,12 @@ class DashboardController extends Controller
                 DB::raw("COUNT(id_tamu) as total")
             )
                 ->whereNotNull('jam_masuk')
-                ->groupByRaw("YEAR(jam_masuk), MONTH(jam_masuk)")
-                ->orderByRaw("YEAR(jam_masuk) ASC, MONTH(jam_masuk) ASC")
+                ->groupBy(
+                    DB::raw("DATE_FORMAT(jam_masuk, '%m')"),
+                    DB::raw("DATE_FORMAT(jam_masuk, '%Y')")
+                )
+                ->orderBy('tahun', 'ASC')
+                ->orderBy('bulan', 'ASC')
                 ->get();
 
             $name     = Auth::user()->role->role;
