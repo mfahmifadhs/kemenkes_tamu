@@ -93,6 +93,7 @@ class TamuController extends Controller
 
     public function show(Request $request)
     {
+        $search = trim($request->input('q', ''));
         $tanggal = $request->input('tanggal', '');
         $bulan   = $request->input('bulan', Carbon::now()->format('m'));
         $tahun   = $request->input('tahun', Carbon::now()->format('Y'));
@@ -157,6 +158,18 @@ class TamuController extends Controller
         // Filter tanggal
         if ($tanggal) {
             $query->whereDay('jam_masuk', (int) $tanggal);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_tamu', 'like', "%{$search}%")
+                    ->orWhere('nik_nip', 'like', "%{$search}%")
+                    ->orWhere('no_telpon', 'like', "%{$search}%")
+                    ->orWhere('nama_tujuan', 'like', "%{$search}%")
+                    ->orWhere('keperluan', 'like', "%{$search}%")
+                    ->orWhere('nama_instansi', 'like', "%{$search}%")
+                    ->orWhere('nomor_visitor', 'like', "%{$search}%");
+            });
         }
 
         // Pagination: hanya mengambil 25 data

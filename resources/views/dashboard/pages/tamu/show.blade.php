@@ -110,6 +110,41 @@
                         </span>
                     </div>
 
+
+                    <div class="row align-items-end mb-3">
+
+                        <div class="col-md-5 mb-2">
+                            <label class="text-sm font-weight-bold">Cari Data Tamu</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white">
+                                        <i class="fas fa-search text-muted"></i>
+                                    </span>
+                                </div>
+                                <input type="text"
+                                    name="q"
+                                    form="form"
+                                    class="form-control"
+                                    placeholder="Nama, NIK, instansi, keperluan..."
+                                    value="{{ request('q') }}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-7 mb-2 text-md-right">
+                            <button type="submit" form="form"
+                                class="btn btn-primary">
+                                <i class="fas fa-filter mr-1"></i> Terapkan Filter
+                            </button>
+
+                            <a href="{{ route('tamu.filter') }}"
+                                class="btn btn-light border">
+                                <i class="fas fa-sync-alt mr-1"></i> Reset
+                            </a>
+                        </div>
+
+                    </div>
+
+
                     <div class="table-responsive">
                         <table class="table table-hover table-modern mb-0">
                             <thead>
