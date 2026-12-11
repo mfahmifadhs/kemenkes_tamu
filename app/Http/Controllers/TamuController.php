@@ -103,7 +103,7 @@ class TamuController extends Controller
         $dataGedung = Gedung::orderBy('nama_gedung')->get();
 
         $dataArea = Area::when($gedung, function ($query) use ($gedung) {
-            $query->where('id_gedung', $gedung);
+            $query->where('gedung_id', $gedung);
         })
             ->orderBy('nama_sub_bagian')
             ->get();
@@ -166,15 +166,14 @@ class TamuController extends Controller
         }
 
         // Filter Gedung
-        if ($gedung) {
-            $query->whereHas('area', function ($q) use ($gedung) {
-                $q->where('id_gedung', $gedung);
+        if ($request->filled('gedung')) {
+            $query->whereHas('area', function ($query) use ($request) {
+                $query->where('gedung_id', $request->gedung);
             });
         }
 
-        // Filter Sub Bagian
-        if ($area) {
-            $query->where('id_area', $area);
+        if ($request->filled('area')) {
+            $query->where('id_area', $request->area);
         }
 
         // Pagination: hanya mengambil 25 data
