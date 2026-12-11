@@ -359,18 +359,6 @@
                         </table>
                     </div>
 
-                    if ($search !== '') {
-                    $query->where(function ($q) use ($search) {
-                    $q->where('nama_tamu', 'like', "%{$search}%")
-                    ->orWhere('nik_nip', 'like', "%{$search}%")
-                    ->orWhere('no_telpon', 'like', "%{$search}%")
-                    ->orWhere('nama_tujuan', 'like', "%{$search}%")
-                    ->orWhere('keperluan', 'like', "%{$search}%")
-                    ->orWhere('nama_instansi', 'like', "%{$search}%")
-                    ->orWhere('nomor_visitor', 'like', "%{$search}%");
-                    });
-                    }
-
                     <div class="d-flex justify-content-between align-items-center flex-wrap mt-4">
                         <small class="text-muted mb-2">
                             Halaman {{ $tamu->currentPage() }} dari {{ $tamu->lastPage() }}
