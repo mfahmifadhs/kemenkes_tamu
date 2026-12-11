@@ -102,10 +102,9 @@ class TamuController extends Controller
 
         $dataGedung = Gedung::orderBy('nama_gedung')->get();
 
-        $dataArea = Area::with('gedung')
-            ->when($gedung, function ($q) use ($gedung) {
-                $q->where('id_gedung', $gedung);
-            })
+        $dataArea = Area::when($gedung, function ($query) use ($gedung) {
+            $query->where('id_gedung', $gedung);
+        })
             ->orderBy('nama_sub_bagian')
             ->get();
 
@@ -168,7 +167,7 @@ class TamuController extends Controller
 
         // Filter Gedung
         if ($gedung) {
-            $query->whereHas('gedung', function ($q) use ($gedung) {
+            $query->whereHas('area', function ($q) use ($gedung) {
                 $q->where('id_gedung', $gedung);
             });
         }
