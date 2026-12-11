@@ -47,6 +47,7 @@ class TamuExport implements FromCollection, WithHeadings
                 'nama_gedung',
                 'nama_lantai',
                 'nama_sub_bagian',
+                'foto_tamu'
             );
 
         if ($this->tanggal || $this->bulan || $this->tahun || $this->gedung || $cekArea) {
@@ -82,6 +83,13 @@ class TamuExport implements FromCollection, WithHeadings
     public function headings(): array
     {
         return ["NO", "ID", "JAM MASUK", "JAM KELUAR", "NAMA TAMU", "NOMOR VISITOR", "NIK/NIP", "ALAMAT", "NO.TELPON",
-                "ASAL INSTANSI", "PEGAWAI/PEJABAT YANG DITUJU", "KEPERLUAN", "GEDUNG", "LANTAI", "NAMA SUB BAGIAN"];
+                "ASAL INSTANSI", "PEGAWAI/PEJABAT YANG DITUJU", "KEPERLUAN", "GEDUNG", "LANTAI", "NAMA SUB BAGIAN", "FOTO"];
+    }
+
+    public function images(): array
+    {
+        return [
+            'foto_tamu' => public_path('storage/foto_tamu'),
+        ];
     }
 }
