@@ -91,42 +91,26 @@ class TamuController extends Controller
     }
 
 
-
     public function show(Request $request)
     {
-        // Parameter filter
-        $search  = trim($request->input('q', ''));
+        dd($request->all());
         $tanggal = $request->input('tanggal', '');
         $bulan   = $request->input('bulan', Carbon::now()->format('m'));
         $tahun   = $request->input('tahun', Carbon::now()->format('Y'));
-        $gedung  = $request->input('gedung', '');
-        $area    = $request->input('area', '');
 
-        // Validasi parameter
-        $tanggal = is_numeric($tanggal) && $tanggal >= 1 && $tanggal <= 31
-            ? (int) $tanggal : '';
+        $gedung = $request->input('gedung', '');
+        $area   = $request->input('area', '');
 
-        $bulan = is_numeric($bulan) && $bulan >= 1 && $bulan <= 12
-            ? sprintf('%02d', $bulan) : '';
+        $dataArea = [];
 
-        $tahun = is_numeric($tahun) && $tahun >= 2024 && $tahun <= 2030
-            ? (int) $tahun : '';
-
-        // Data gedung dan subbagian
-        $dataArea = Area::with('gedung')
-            ->when($gedung, function ($q) use ($gedung) {
-                $q->where('id_gedung', $gedung);
-            })
-            ->orderBy('nama_sub_bagian')
-            ->get();
-
-        // Query utama
+        // Query utama dengan eager loading relasi
         $query = Tamu::with([
             'instansi',
             'area.gedung'
-        ])->orderByDesc('id_tamu');
+        ])
+            ->orderByDesc('id_tamu');
 
-        // Pembatasan lokasi receptionist
+        // Pembatasan lokasi berdasarkan akun receptionist
         $lokasiUser = [
             3 => 'lobi',
             4 => 'lobi-a',
@@ -134,17 +118,14 @@ class TamuController extends Controller
         ];
 
         if (isset($lokasiUser[Auth::id()])) {
-            $query->where(
-                'lokasi_datang',
-                $lokasiUser[Auth::id()]
-            );
+            $query->where('lokasi_datang', $lokasiUser[Auth::id()]);
         }
 
-        // Filter tahun dan bulan
+        // Filter tahun dan bulan menggunakan rentang tanggal
         if ($tahun && $bulan) {
 
             $awal = Carbon::createFromDate(
-                $tahun,
+                (int) $tahun,
                 (int) $bulan,
                 1
             )->startOfMonth();
@@ -158,7 +139,7 @@ class TamuController extends Controller
         } elseif ($tahun) {
 
             $awal = Carbon::createFromDate(
-                $tahun,
+                (int) $tahun,
                 1,
                 1
             )->startOfYear();
@@ -171,66 +152,31 @@ class TamuController extends Controller
             ]);
         } elseif ($bulan) {
 
-            $query->whereMonth('jam_masuk', (int) $bulan);
+            $query->whereMonth('jam_masuk', $bulan);
         }
 
         // Filter tanggal
         if ($tanggal) {
-
-            if ($tahun && $bulan) {
-                $tanggalLengkap = Carbon::createFromDate(
-                    $tahun,
-                    (int) $bulan,
-                    $tanggal
-                )->toDateString();
-
-                $query->whereDate('jam_masuk', $tanggalLengkap);
-            } else {
-                $query->whereDay('jam_masuk', $tanggal);
-            }
+            $query->whereDay('jam_masuk', (int) $tanggal);
         }
 
-        // Filter gedung
-        if ($gedung) {
-            $query->whereHas('area.gedung', function ($q) use ($gedung) {
-                $q->where('id_gedung', $gedung);
-            });
-        }
-
-        // Filter subbagian
-        if ($area) {
-            $query->whereHas('area', function ($q) use ($area) {
-                $q->where('id_area', $area);
-            });
-        }
-
-        // Pencarian
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_tamu', 'like', "%{$search}%")
-                    ->orWhere('nik_nip', 'like', "%{$search}%")
-                    ->orWhere('no_telpon', 'like', "%{$search}%")
-                    ->orWhere('nama_tujuan', 'like', "%{$search}%")
-                    ->orWhere('keperluan', 'like', "%{$search}%")
-                    ->orWhere('nama_instansi', 'like', "%{$search}%")
-                    ->orWhere('nomor_visitor', 'like', "%{$search}%");
-            });
-        }
-
-        // Pagination
+        // Pagination: hanya mengambil 25 data
         $tamu = $query->paginate(25)->withQueryString();
 
-        return view('dashboard.pages.tamu.show', compact(
-            'search',
-            'tanggal',
-            'bulan',
-            'tahun',
-            'tamu',
-            'gedung',
-            'area',
-            'dataArea'
-        ));
+        return view(
+            'dashboard.pages.tamu.show',
+            compact(
+                'tanggal',
+                'bulan',
+                'tahun',
+                'tamu',
+                'gedung',
+                'area',
+                'dataArea'
+            )
+        );
     }
+
 
     public function filter(Request $request)
     {
