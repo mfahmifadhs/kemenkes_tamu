@@ -93,7 +93,7 @@ class TamuController extends Controller
 
     public function show(Request $request)
     {
-        // dd($request->all());
+        dd($request->all());
         $tanggal = $request->input('tanggal', '');
         $bulan   = $request->input('bulan', Carbon::now()->format('m'));
         $tahun   = $request->input('tahun', Carbon::now()->format('Y'));
