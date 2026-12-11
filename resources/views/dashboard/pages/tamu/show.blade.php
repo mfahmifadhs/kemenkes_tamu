@@ -111,64 +111,145 @@
                     </div>
 
 
-                    <form id="form" action="{{ route('tamu.filter') }}" method="GET">
-                        @csrf
-                        <div class="row">
+
+                    <form id="form" action="{{ route('tamu.show') }}" method="GET">
+
+                        <div class="row align-items-end">
+
+                            <!-- Pencarian -->
+                            <div class="form-group col-md-4">
+                                <label class="col-form-label text-xs">Cari Tamu</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text"
+                                        name="q"
+                                        class="form-control"
+                                        placeholder="Nama, NIK, instansi..."
+                                        value="{{ $search }}">
+
+                                    <div class="input-group-append">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tanggal -->
                             <div class="form-group col-md-2">
                                 <label class="col-form-label text-xs">Tanggal</label>
-                                <select name="tanggal" class="form-control form-control-sm" onchange="this.form.submit()">
+                                <select name="tanggal"
+                                    class="form-control form-control-sm"
+                                    onchange="this.form.submit()">
+
                                     <option value="">Seluruh Tanggal</option>
+
                                     @foreach(range(1, 31) as $dateNumber)
-                                    @php $rowTgl = Carbon\Carbon::create()->day($dateNumber)->isoFormat('DD'); @endphp
-                                    <option value="{{ $rowTgl }}" <?php echo $tanggal == $rowTgl ? 'selected' : '' ?>>
-                                        {{ $rowTgl }}
+                                    <option value="{{ sprintf('%02d', $dateNumber) }}"
+                                        {{ (string)$tanggal === sprintf('%02d', $dateNumber) ? 'selected' : '' }}>
+                                        {{ sprintf('%02d', $dateNumber) }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
+
+                            <!-- Bulan -->
                             <div class="form-group col-md-2">
                                 <label class="col-form-label text-xs">Bulan</label>
-                                <select name="bulan" class="form-control form-control-sm" onchange="this.form.submit()">
+                                <select name="bulan"
+                                    class="form-control form-control-sm"
+                                    onchange="this.form.submit()">
+
                                     <option value="">Seluruh Bulan</option>
+
                                     @foreach(range(1, 12) as $monthNumber)
-                                    @php $rowBulan = Carbon\Carbon::create()->month($monthNumber); @endphp
-                                    <option value="{{ $rowBulan->isoFormat('MM') }}" <?php echo $bulan == $rowBulan->isoFormat('M') ? 'selected' : '' ?>>
+                                    @php
+                                    $rowBulan = Carbon\Carbon::create()->month($monthNumber);
+                                    $nilaiBulan = sprintf('%02d', $monthNumber);
+                                    @endphp
+
+                                    <option value="{{ $nilaiBulan }}"
+                                        {{ (string)$bulan === $nilaiBulan ? 'selected' : '' }}>
                                         {{ $rowBulan->isoFormat('MMMM') }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
+
+                            <!-- Tahun -->
                             <div class="form-group col-md-2">
                                 <label class="col-form-label text-xs">Tahun</label>
-                                <select name="tahun" class="form-control form-control-sm" onchange="this.form.submit()">
+                                <select name="tahun"
+                                    class="form-control form-control-sm"
+                                    onchange="this.form.submit()">
+
                                     <option value="">Seluruh Tahun</option>
+
                                     @foreach(range(2024, 2030) as $yearNumber)
-                                    @php $rowTahun = Carbon\Carbon::create()->year($yearNumber); @endphp
-                                    <option value="{{ $rowTahun->isoFormat('Y') }}" <?php echo $tahun == $rowTahun->isoFormat('Y') ? 'selected' : '' ?>>
-                                        {{ $rowTahun->isoFormat('Y') }}
+                                    <option value="{{ $yearNumber }}"
+                                        {{ (string)$tahun === (string)$yearNumber ? 'selected' : '' }}>
+                                        {{ $yearNumber }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
+
+                            <!-- Gedung -->
                             <div class="form-group col-md-2">
                                 <label class="col-form-label text-xs">Gedung</label>
-                                <select name="gedung" class="form-control form-control-sm" onchange="this.form.submit()">
+                                <select name="gedung"
+                                    class="form-control form-control-sm"
+                                    onchange="this.form.submit()">
+
                                     <option value="">Seluruh Gedung</option>
-                                </select>
-                            </div>
-                            <div class="form-group col-md-4">
-                                <label class="col-form-label text-xs">Sub Bagian</label>
-                                <select name="area" class="form-control form-control-sm" onchange="this.form.submit()">
-                                    <option value="">Seluruh Sub Bagian</option>
-                                    @foreach ($dataArea as $row)
-                                    <option value="{{ $row->id_area }}" <?php echo $row->id_area == $area ? 'selected' : '' ?>>
-                                        {{ $gedung == 2 ? $row->nama_lantai.' - '.$row->nama_sub_bagian : $row->nama_lantai.' ('.$row->nama_ruang.') - '. $row->nama_sub_bagian }}
+
+                                    @foreach($dataGedung as $row)
+                                    <option value="{{ $row->id_gedung }}"
+                                        {{ (string)$gedung === (string)$row->id_gedung ? 'selected' : '' }}>
+                                        {{ $row->nama_gedung }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
+
+                            <!-- Sub Bagian -->
+                            <div class="form-group col-md-4">
+                                <label class="col-form-label text-xs">Sub Bagian</label>
+                                <select name="area"
+                                    class="form-control form-control-sm"
+                                    onchange="this.form.submit()">
+
+                                    <option value="">Seluruh Sub Bagian</option>
+
+                                    @foreach($dataArea as $row)
+                                    <option value="{{ $row->id_area }}"
+                                        {{ (string)$area === (string)$row->id_area ? 'selected' : '' }}>
+
+                                        {{ $row->nama_lantai }}
+                                        - {{ $row->nama_ruang }}
+                                        - {{ $row->nama_sub_bagian }}
+
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Tombol -->
+                            <div class="form-group col-md-8 text-right">
+                                <a href="{{ route('tamu.show') }}"
+                                    class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-sync-alt mr-1"></i>
+                                    Reset Filter
+                                </a>
+
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-filter mr-1"></i>
+                                    Terapkan Filter
+                                </button>
+                            </div>
+
                         </div>
                     </form>
+
 
 
                     <div class="table-responsive">
