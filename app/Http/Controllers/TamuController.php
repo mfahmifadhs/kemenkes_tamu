@@ -168,7 +168,7 @@ class TamuController extends Controller
 
         // Filter Gedung
         if ($gedung) {
-            $query->whereHas('area', function ($q) use ($gedung) {
+            $query->whereHas('gedung', function ($q) use ($gedung) {
                 $q->where('id_gedung', $gedung);
             });
         }
