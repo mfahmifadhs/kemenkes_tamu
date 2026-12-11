@@ -93,7 +93,6 @@ class TamuController extends Controller
 
     public function show(Request $request)
     {
-        dd($request->all());
         $tanggal = $request->input('tanggal', '');
         $bulan   = $request->input('bulan', Carbon::now()->format('m'));
         $tahun   = $request->input('tahun', Carbon::now()->format('Y'));
@@ -101,7 +100,14 @@ class TamuController extends Controller
         $gedung = $request->input('gedung', '');
         $area   = $request->input('area', '');
 
-        $dataArea = [];
+        $dataGedung = Gedung::orderBy('nama_gedung')->get();
+
+        $dataArea = Area::with('gedung')
+            ->when($gedung, function ($q) use ($gedung) {
+                $q->where('id_gedung', $gedung);
+            })
+            ->orderBy('nama_sub_bagian')
+            ->get();
 
         // Query utama dengan eager loading relasi
         $query = Tamu::with([
@@ -160,6 +166,18 @@ class TamuController extends Controller
             $query->whereDay('jam_masuk', (int) $tanggal);
         }
 
+        // Filter Gedung
+        if ($gedung) {
+            $query->whereHas('area', function ($q) use ($gedung) {
+                $q->where('id_gedung', $gedung);
+            });
+        }
+
+        // Filter Sub Bagian
+        if ($area) {
+            $query->where('id_area', $area);
+        }
+
         // Pagination: hanya mengambil 25 data
         $tamu = $query->paginate(25)->withQueryString();
 
@@ -172,7 +190,8 @@ class TamuController extends Controller
                 'tamu',
                 'gedung',
                 'area',
-                'dataArea'
+                'dataArea',
+                'dataGedung'
             )
         );
     }
