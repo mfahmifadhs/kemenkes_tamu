@@ -410,5 +410,18 @@
         location.reload();
     }
 </script>
+
+<script>
+    $('#fotoModal').on('show.bs.modal', function(event) {
+        let button = $(event.relatedTarget);
+        let foto = button.data('foto');
+
+        $('#fotoPreview').attr('src', foto);
+    });
+
+    $('#fotoModal').on('hidden.bs.modal', function() {
+        $('#fotoPreview').attr('src', '');
+    });
+</script>
 @endsection
 @endsection
