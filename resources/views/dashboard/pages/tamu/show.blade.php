@@ -72,16 +72,15 @@
                 </div>
                 @if (Auth::user()->role_id != 2)
                 <div class="col-sm-6 text-right mt-4">
-                    <a id="downloadButton" onclick="downloadFile('excel')" class="btn btn-csv bg-success border-success" target="__blank">
-                        <span class="btn btn-success btn-sm"><i class="fas fa-download"></i></span>
-                        <span id="downloadSpinner" class="spinner-border spinner-border-sm" style="display: none;" role="status" aria-hidden="true"></span>
-                        <small>Download Excel</small>
-                    </a>
-                    <a id="downloadButton" onclick="downloadFile('pdf')" class="btn btn-csv bg-danger border-danger" target="__blank">
-                        <span class="btn btn-danger btn-sm"><i class="fas fa-print"></i></span>
-                        <span id="downloadSpinner" class="spinner-border spinner-border-sm" style="display: none;" role="status" aria-hidden="true"></span>
-                        <small>Cetak</small>
-                    </a>
+                    <button type="button" onclick="downloadFile('excel')"
+                        class="btn btn-success btn-sm">
+                        <i class="fas fa-file-excel"></i> Download Excel
+                    </button>
+
+                    <button type="button" onclick="downloadFile('pdf')"
+                        class="btn btn-danger btn-sm">
+                        <i class="fas fa-print"></i> Cetak PDF
+                    </button>
                 </div>
                 @endif
             </div>
@@ -446,29 +445,31 @@
         });
     });
 
-    function downloadFile(downloadFile) {
+    function downloadFile(type) {
         var form = document.getElementById('form');
-        var downloadButton = document.getElementById('downloadButton');
-        var downloadSpinner = document.getElementById('downloadSpinner');
 
-        downloadSpinner.style.display = 'inline-block';
-
-        var existingDownloadFile = form.querySelector('[name="downloadFile"]');
-        if (existingDownloadFile) {
-            existingDownloadFile.remove();
+        // Hapus parameter download sebelumnya
+        var existingInput = form.querySelector('[name="downloadFile"]');
+        if (existingInput) {
+            existingInput.remove();
         }
 
-        var downloadFileInput = document.createElement('input');
-        downloadFileInput.type = 'hidden';
-        downloadFileInput.name = 'downloadFile';
-        downloadFileInput.value = downloadFile;
-        form.appendChild(downloadFileInput);
+        // Tambahkan parameter download
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'downloadFile';
+        input.value = type;
+        form.appendChild(input);
 
-        downloadButton.disabled = true;
+        // Buka hasil download di tab baru
         form.target = '_blank';
-
         form.submit();
-        location.reload();
+
+        // Kembalikan target form
+        setTimeout(function() {
+            form.target = '';
+            input.remove();
+        }, 1000);
     }
 </script>
 

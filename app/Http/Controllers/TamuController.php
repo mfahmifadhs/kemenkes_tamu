@@ -176,6 +176,20 @@ class TamuController extends Controller
             $query->where('id_area', $request->area);
         }
 
+        if ($request->downloadFile == 'excel') {
+            return Excel::download(
+                new TamuExport($request->all()),
+                'tamu.xlsx'
+            );
+        }
+
+        if ($request->downloadFile == 'pdf') {
+
+            $tamu = $query->get();
+
+            return view('dashboard.pages.tamu.pdf', compact('tamu'));
+        }
+
         // Pagination: hanya mengambil 25 data
         $tamu = $query->paginate(25)->withQueryString();
 
