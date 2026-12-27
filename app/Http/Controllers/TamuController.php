@@ -37,7 +37,18 @@ class TamuController extends Controller
     public function create($id, $lobi)
     {
         $gedung = $id == 'adhyatma' ? 1 : 2;
-        $area   = Area::where('gedung_id', $gedung)->get();
+
+        if ($lobi == 'sujudi') {
+            $lobi = 'lobi';
+            $gedung = 3;
+        } else if ($lobi == 'adhyatma-c') {
+            $gedung = 2;
+        } else if ($lobi == 'adhyatma-a') {
+            $gedung = 1;
+        }
+
+
+        $area   = Area::where('gedung_id', $gedung)->where('status', 'aktif')->get();
         $instansi = Instansi::orderBy('id_instansi', 'DESC')->get();
 
         return view('tamu.create', compact('area', 'id', 'gedung', 'lobi', 'instansi'));
@@ -385,12 +396,10 @@ class TamuController extends Controller
     public function survei(Request $request)
     {
         $today = Carbon::now()->format('Y-m-d');
-        $tamu  = Tamu::where('nomor_visitor', $request->no_visitor)
+        $tamu = Tamu::where('nomor_visitor', $request->no_visitor)
             ->where('lokasi_datang', $request->lobi)
-            // ->where(DB::raw("DATE_FORMAT(jam_masuk, '%Y-%m-%d')"), $today)
-            ->where('jam_keluar', null)
-            ->select('id_tamu')
-            ->get();
+            ->whereNull('jam_keluar')
+            ->first();
 
         if (!$tamu) {
             return back()->with('failed', 'Tamu dengan no. visitor ' . $request->no_visitor . ' tidak ditemukan');

@@ -1,58 +1,232 @@
+
 @extends('app')
 
 @section('content')
-<div class="max-w-7xl mx-auto p-6 lg:p-8">
-    <div class="flex justify-center">
-        <img src="{{ asset('dist/img/logo-kemenkes.png') }}" alt="kemenkes" width="750">
-    </div>
 
-    <p class="text-white text-center mt-8 mb-4 text-capitalize">
-        {{ $gedung->nama_gedung }}, {{ $id }}
-    </p>
-    <div class="flex items-center justify-center">
-        <div class="grid grid-cols-1 md:grid-cols-1 gap-6 lg:gap-8" style="width: 75%;">
-
-            <div class="scale-100 p-6 dark:bg-gray-800/50 dark:bg-gradient-to-bl from-gray-700/50 via-transparent dark:ring-1 dark:ring-inset dark:ring-white/5 rounded-lg shadow-2xl shadow-gray-500/20 dark:shadow-none" style="background-color: #2bbecf;">
-                <div class="text-center">
-                    <form action="{{ route('survei') }}" method="GET">
-                        <input type="hidden" name="lobi" class="form-control text-center form-control-lg" value="{{ $id }}">
-
-                        <h2 class="my-2 text-xl font-semibold text-gray-900 dark:text-white">
-                            Nomor Visitor
-                        </h2>
-                        <input type="text" name="no_visitor" class="form-control text-center form-control-lg">
-                        <button class="btn btn-default hover:bg-secondary border-white text-white mt-3">
-                            <i class="fas fa-paper-plane"></i> Kirim
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-@section('js')
-
-<script>
-    function confirmSubmit(event) {
-        event.preventDefault();
-        const url = event.currentTarget.dataset.url;
-        console.log(url)
-        Swal.fire({
-            title: 'Terima Kasih',
-            icon: 'Sampai jumpa lain waktu 👋🏻',
-            imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/383-waving-hand-1.svg/1200px-383-waving-hand-1.svg.png",
-            imageWidth: 300,
-            imageHeight: 300,
-        });
-
-        // Menunda eksekusi aksi selanjutnya selama 3 detik
-        setTimeout(() => {
-            window.location.href = url;
-        }, 500);
+<style>
+    .visitor-page {
+        min-height: 100vh;
+        padding: 35px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #106b42 0%, #168653 55%, #20a36a 100%);
     }
-</script>
 
-@endsection
+    .visitor-container {
+        width: 100%;
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .visitor-logo {
+        display: block;
+        width: 230px;
+        max-width: 65%;
+        height: auto;
+        margin: 0 auto 35px;
+    }
+
+    .visitor-location {
+        margin-bottom: 25px;
+        color: #fff;
+        text-align: center;
+    }
+
+    .visitor-location h4 {
+        margin-bottom: 7px;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .visitor-location p {
+        margin: 0;
+        font-size: 14px;
+        opacity: .85;
+    }
+
+    .visitor-card {
+        padding: 35px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, .15);
+    }
+
+    .visitor-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 18px;
+        color: #168653;
+        background: #eaf6ef;
+        border-radius: 50%;
+        font-size: 27px;
+    }
+
+    .visitor-card h3 {
+        margin-bottom: 8px;
+        color: #263238;
+        font-size: 21px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .visitor-description {
+        margin-bottom: 25px;
+        color: #667085;
+        font-size: 13px;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    .visitor-label {
+        display: block;
+        margin-bottom: 9px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .visitor-input {
+        height: 52px;
+        border: 1px solid #dce2e9;
+        border-radius: 8px;
+        font-size: 16px;
+        box-shadow: none !important;
+    }
+
+    .visitor-input:focus {
+        border-color: #168653;
+        box-shadow: 0 0 0 3px rgba(22, 134, 83, .10) !important;
+    }
+
+    .visitor-input::placeholder {
+        color: #a0a8b3;
+        font-size: 13px;
+    }
+
+    .visitor-submit {
+        width: 100%;
+        height: 50px;
+        margin-top: 20px;
+        color: #fff !important;
+        background: #168653;
+        border: 0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .visitor-submit:hover {
+        background: #106b42;
+    }
+
+    .visitor-footer {
+        margin-top: 25px;
+        color: rgba(255, 255, 255, .8);
+        font-size: 12px;
+        text-align: center;
+    }
+
+    @media (max-width: 576px) {
+        .visitor-page {
+            padding: 25px 15px;
+        }
+
+        .visitor-logo {
+            width: 180px;
+            margin-bottom: 25px;
+        }
+
+        .visitor-card {
+            padding: 25px 20px;
+        }
+
+        .visitor-location h4 {
+            font-size: 19px;
+        }
+    }
+</style>
+
+<section class="visitor-page">
+
+    <div class="visitor-container">
+
+        {{-- Logo Kemenkes --}}
+        <img
+            src="{{ asset('dist/img/logo-kemenkes.png') }}"
+            alt="Logo Kementerian Kesehatan"
+            class="visitor-logo"
+        >
+
+        {{-- Informasi Gedung --}}
+        <div class="visitor-location">
+            <h4>{{ optional($gedung)->nama_gedung ?? 'Kementerian Kesehatan' }}</h4>
+            <p>
+                <i class="fas fa-map-marker-alt mr-1"></i>
+                Lokasi {{ $id }}
+            </p>
+        </div>
+
+        {{-- Form Nomor Visitor --}}
+        <div class="visitor-card">
+
+            <div class="visitor-icon">
+                <i class="fas fa-id-card"></i>
+            </div>
+
+            <h3>Nomor Visitor</h3>
+
+            <p class="visitor-description">
+                Selamat datang di Kementerian Kesehatan Republik Indonesia.
+                Silakan masukkan nomor visitor untuk melanjutkan proses kunjungan.
+            </p>
+
+            <form action="{{ route('survei') }}" method="GET">
+
+                <input
+                    type="hidden"
+                    name="lobi"
+                    value="{{ $id }}"
+                >
+
+                <div class="form-group mb-0">
+
+                    <label for="no_visitor" class="visitor-label">
+                        Nomor Visitor
+                    </label>
+
+                    <input
+                        type="text"
+                        id="no_visitor"
+                        name="no_visitor"
+                        class="form-control visitor-input text-center"
+                        placeholder="Masukkan nomor visitor Anda"
+                        autocomplete="off"
+                        required
+                        autofocus
+                    >
+
+                </div>
+
+                <button type="submit" class="visitor-submit">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    LANJUTKAN
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="visitor-footer">
+            Kementerian Kesehatan Republik Indonesia
+        </div>
+
+    </div>
+
+</section>
+
 @endsection

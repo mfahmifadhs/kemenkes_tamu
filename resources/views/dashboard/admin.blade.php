@@ -77,7 +77,7 @@
                                     <td>{{ $row->nama_tujuan }}</td>
                                     <td class="text-left">{{ $row->keperluan }}</td>
                                     <td class="text-left">
-                                        {{ $row->area->gedung->nama_gedung }} <br>
+                                        {{ $row->area->gedung->nama_gedung ?? null }} <br>
                                         {{ $row->area->nama_lantai }} - {{ $row->area->nama_ruang }} <br>
                                         {{ $row->area->nama_sub_bagian }}
                                     </td>
